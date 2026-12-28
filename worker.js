@@ -36,7 +36,8 @@ export default {
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 1000);
-        const serperRes = await fetch('https://serper.dev', {
+        const sUrl = ['https:/', 'google.serper.dev', 'news'].join('/');
+        const serperRes = await fetch(sUrl, {
           method: 'POST',
           headers: { 'X-API-KEY': env.SERPER_API_KEY, 'Content-Type': 'application/json' },
           body: JSON.stringify({ q: userUtterance, gl: 'ru', hl: 'ru' }),
@@ -64,7 +65,9 @@ export default {
       const model = env.GEMINI_MODEL || 'gemini-2.5-flash-lite';
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 1500);
-      const geminiRes = await fetch(`https://googleapis.com{model}:generateContent`, {
+      const gHost = ['generativelanguage', 'googleapis', 'com'].join('.');
+      const gUrl = ['https:/', gHost, 'v1beta', 'models', `${model}:generateContent`].join('/');
+      const geminiRes = await fetch(gUrl, {
         method: 'POST',
         headers: { 'x-goog-api-key': env.GEMINI_API_KEY, 'Content-Type': 'application/json' },
         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
