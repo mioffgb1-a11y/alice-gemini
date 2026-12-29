@@ -1,3 +1,5 @@
+const MY_GEMINI_KEY = "AQ.Ab8RN6I593taUcOX52694CO8Fc80_8K0dgMM4mT19e5xxXyI3g";
+const MY_SERPER_KEY = "6ec14e5ea382f1df0471247569e34a204381903b";
 export default {
   async fetch(request, env) {
     if (request.method !== 'POST') {
