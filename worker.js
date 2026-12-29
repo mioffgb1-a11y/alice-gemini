@@ -28,6 +28,10 @@ export default {
       return makeResponse('Я тебя не расслышала, повтори, пожалуйста.');
     }
 
+    if (!env.GEMINI_API_KEY) {
+      return makeResponse('Ошибка: не добавлен ключ GEMINI_API_KEY в настройках Cloudflare.');
+    }
+
     const newsKeywords = ['новости', 'события', 'сегодня', 'сейчас', 'вчера', 'цены'];
     const needsNews = newsKeywords.some(word => userUtterance.toLowerCase().includes(word));
     let newsContext = '';
@@ -35,7 +39,7 @@ export default {
     if (needsNews && env.SERPER_API_KEY) {
       try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 1000);
+        const timeoutId = setTimeout(() => controller.abort(), 1500);
         const sUrl = ['https:/', 'google.serper.dev', 'news'].join('/');
         const serperRes = await fetch(sUrl, {
           method: 'POST',
@@ -53,7 +57,6 @@ export default {
           }
         }
       } catch (e) {
-        return makeResponse('Не успела, спроси ещё раз');
       }
     }
 
@@ -64,7 +67,7 @@ export default {
     try {
       const model = env.GEMINI_MODEL || 'gemini-2.5-flash-lite';
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 1500);
+      const timeoutId = setTimeout(() => controller.abort(), 2800);
       const gHost = ['generativelanguage', 'googleapis', 'com'].join('.');
       const gUrl = ['https:/', gHost, 'v1beta', 'models', `${model}:generateContent`].join('/');
       const geminiRes = await fetch(gUrl, {
@@ -75,15 +78,17 @@ export default {
       });
       clearTimeout(timeoutId);
 
-      if (!geminiRes.ok) return makeResponse('Не успела, спроси ещё раз');
+      if (!geminiRes.ok) {
+        return makeResponse(`Ошибка от Google: код ${geminiRes.status}. Проверь ключ или модель.`);
+      }
+
       const geminiData = await geminiRes.json();
       const replyText = geminiData.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-      if (!replyText) return makeResponse('Не успела, спроси ещё раз');
+      if (!replyText) return makeResponse('Пустой ответ от модели, спроси ещё раз.');
 
       return makeResponse(replyText, [...history, { role: 'user', text: userUtterance }, { role: 'model', text: replyText }]);
     } catch (e) {
-      return makeResponse('Не успела, спроси ещё раз');
+      return makeResponse('Нейросеть думала дольше 3 секунд, спроси ещё раз покороче.');
     }
   }
 };
- 
